@@ -7,10 +7,13 @@ namespace App\Controller\Admin;
 use App\Entity\Division;
 use App\Entity\Player;
 use App\Entity\TennisMatch;
+use App\Entity\TournamentGroup;
 use App\Enum\MatchPhase;
 use App\Enum\MatchStatus;
 use App\Form\MatchResultType;
 use App\Form\TennisMatchType;
+use App\Tournament\DivisionPhaseResolver;
+use App\Tournament\GroupStageRoundRobinGenerator;
 use App\Tournament\MatchPointsCalculator;
 use App\Tournament\ScoringRule;
 use App\Tournament\StandingsCalculator;
@@ -29,6 +32,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class MatchController extends AbstractController
 {
+    private const PHASE_GROUP_STAGE = 'liguilla';
+    private const PHASE_KNOCKOUT = 'final';
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly TennisMatchScoreValidator $scoreValidator,
@@ -37,10 +43,27 @@ final class MatchController extends AbstractController
     }
 
     #[Route('/admin/matches', name: 'admin_match_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $repository = $this->entityManager->getRepository(TennisMatch::class);
+
+        $groupStageMatches = $repository->findGroupStageOrdered();
+        $knockoutMatches = $repository->findKnockoutOrdered();
+
+        $phase = $request->query->getString('fase', self::PHASE_GROUP_STAGE);
+
+        if (!in_array($phase, [self::PHASE_GROUP_STAGE, self::PHASE_KNOCKOUT], true)) {
+            $phase = self::PHASE_GROUP_STAGE;
+        }
+
+        $isKnockout = self::PHASE_KNOCKOUT === $phase;
+
         return $this->render('admin/match/index.html.twig', [
-            'matches' => $this->entityManager->getRepository(TennisMatch::class)->findBy([], ['id' => 'ASC']),
+            'phase' => $phase,
+            'is_knockout' => $isKnockout,
+            'matches' => $isKnockout ? $knockoutMatches : $groupStageMatches,
+            'group_stage_count' => count($groupStageMatches),
+            'knockout_count' => count($knockoutMatches),
         ]);
     }
 
@@ -61,6 +84,7 @@ final class MatchController extends AbstractController
             $this->entityManager->flush();
 
             return $this->redirectToRoute('admin_match_index', [
+                'fase' => $this->phaseQueryParam($match),
                 'msg' => sprintf('Partido #%d creado.', (int) $match->getId()),
             ]);
         }
@@ -87,6 +111,7 @@ final class MatchController extends AbstractController
             $this->entityManager->flush();
 
             return $this->redirectToRoute('admin_match_index', [
+                'fase' => $this->phaseQueryParam($match),
                 'msg' => sprintf('Partido #%d actualizado.', (int) $match->getId()),
             ]);
         }
@@ -115,6 +140,7 @@ final class MatchController extends AbstractController
                 $this->entityManager->flush();
 
                 return $this->redirectToRoute('admin_match_index', [
+                    'fase' => $this->phaseQueryParam($match),
                     'msg' => sprintf('Resultado del partido #%d guardado.', (int) $match->getId()),
                 ]);
             } catch (\DomainException $e) {
@@ -131,8 +157,13 @@ final class MatchController extends AbstractController
     #[Route('/admin/matches/{id}/delete', name: 'admin_match_delete', methods: ['POST'])]
     public function delete(Request $request, TennisMatch $match): Response
     {
+        $phase = $this->phaseQueryParam($match);
+
         if (!$this->isCsrfTokenValid('submit', (string) $request->request->get('_token'))) {
-            return $this->redirectToRoute('admin_match_index', ['err' => 'Token CSRF no válido.']);
+            return $this->redirectToRoute('admin_match_index', [
+                'fase' => $phase,
+                'err' => 'Token CSRF no válido.',
+            ]);
         }
 
         $id = (int) $match->getId();
@@ -140,7 +171,101 @@ final class MatchController extends AbstractController
         $this->entityManager->flush();
 
         return $this->redirectToRoute('admin_match_index', [
+            'fase' => $phase,
             'msg' => sprintf('Partido #%d eliminado.', $id),
+        ]);
+    }
+
+    /**
+     * Pestaña del listado («liguilla» o «final») a la que volver tras una acción sobre el partido.
+     */
+    private function phaseQueryParam(TennisMatch $match): string
+    {
+        return $match->getPhase()->isKnockout() ? self::PHASE_KNOCKOUT : self::PHASE_GROUP_STAGE;
+    }
+
+    #[Route('/admin/matches/group-stage', name: 'admin_match_group_stage', methods: ['GET'])]
+    public function groupStage(TwoGroupsTop8CrossoverGenerator $generator): Response
+    {
+        $divisions = array_values(array_filter(
+            $this->entityManager->getRepository(Division::class)->findBy([], ['id' => 'ASC']),
+            static fn (Division $division): bool => $generator->supports($division->getFormat())
+        ));
+
+        return $this->render('admin/match/group-stage.html.twig', [
+            'divisions' => $divisions,
+        ]);
+    }
+
+    #[Route('/admin/matches/group-stage', name: 'admin_match_group_stage_generate', methods: ['POST'])]
+    public function generateGroupStage(
+        Request $request,
+        GroupStageRoundRobinGenerator $generator,
+        TwoGroupsTop8CrossoverGenerator $bracketGenerator,
+    ): Response {
+        if (!$this->isCsrfTokenValid('submit', (string) $request->request->get('_token'))) {
+            return $this->redirectToRoute('admin_match_group_stage', ['err' => 'Token CSRF no válido.']);
+        }
+
+        $group = $this->entityManager->getRepository(TournamentGroup::class)->find((int) $request->request->get('group'));
+
+        if (!$group instanceof TournamentGroup) {
+            return $this->redirectToRoute('admin_match_group_stage', ['err' => 'Selecciona un grupo válido.']);
+        }
+
+        $division = $group->getDivision();
+
+        if (!$division instanceof Division) {
+            return $this->redirectToRoute('admin_match_group_stage', [
+                'err' => sprintf('El grupo «%s» no pertenece a ninguna división.', $group->getName()),
+            ]);
+        }
+
+        if (null === $division->getTournament()) {
+            return $this->redirectToRoute('admin_match_group_stage', [
+                'err' => sprintf('La división «%s» no pertenece a ningún torneo.', $division->getName()),
+            ]);
+        }
+
+        if (!$bracketGenerator->supports($division->getFormat())) {
+            return $this->redirectToRoute('admin_match_group_stage', [
+                'err' => sprintf('El formato de la división «%s» no admite liguilla.', $division->getName()),
+            ]);
+        }
+
+        $existing = $this->countGroupStageMatches($group);
+
+        if ($existing > 0) {
+            return $this->redirectToRoute('admin_match_group_stage', [
+                'err' => sprintf('El grupo «%s» ya tiene %d partidos de liguilla.', $group->getName(), $existing),
+            ]);
+        }
+
+        try {
+            $matches = $generator->generateForGroup($group);
+
+            foreach ($matches as $match) {
+                $this->entityManager->persist($match);
+            }
+
+            $this->entityManager->flush();
+        } catch (\DomainException $e) {
+            return $this->redirectToRoute('admin_match_group_stage', ['err' => $e->getMessage()]);
+        }
+
+        $jornadas = [];
+
+        foreach ($matches as $match) {
+            $jornadas[(string) $match->getRoundLabel()] = true;
+        }
+
+        return $this->redirectToRoute('admin_match_group_stage', [
+            'msg' => sprintf(
+                'Liguilla del grupo «%s» generada: %d partidos en %d jornadas.',
+                $group->getName(),
+                count($matches),
+                count($jornadas)
+            ),
         ]);
     }
 
@@ -162,6 +287,7 @@ final class MatchController extends AbstractController
         Request $request,
         TwoGroupsTop8CrossoverGenerator $generator,
         StandingsCalculator $standingsCalculator,
+        DivisionPhaseResolver $resolver,
     ): Response {
         if (!$this->isCsrfTokenValid('submit', (string) $request->request->get('_token'))) {
             return $this->redirectToRoute('admin_match_bracket', ['err' => 'Token CSRF no válido.']);
@@ -173,11 +299,22 @@ final class MatchController extends AbstractController
             return $this->redirectToRoute('admin_match_bracket', ['err' => 'Selecciona una división válida.']);
         }
 
-        if ($this->hasKnockoutMatches($division)) {
+        if ($resolver->hasKnockoutMatches($division)) {
             return $this->redirectToRoute('admin_match_bracket', [
                 'err' => sprintf('La división «%s» ya tiene un cuadro generado.', $division->getName()),
             ]);
         }
+
+        if (!$resolver->hasGroupStageMatches($division)) {
+            return $this->redirectToRoute('admin_match_bracket', [
+                'err' => sprintf(
+                    'La liguilla de «%s» todavía no está generada: genera la liguilla antes de crear el cuadro.',
+                    $division->getName()
+                ),
+            ]);
+        }
+
+        $pendingGroupStage = $resolver->countPendingGroupStageMatches($division);
 
         try {
             $rankings = [];
@@ -201,8 +338,20 @@ final class MatchController extends AbstractController
             return $this->redirectToRoute('admin_match_bracket', ['err' => $e->getMessage()]);
         }
 
+        $message = sprintf('Cuadro de «%s» generado con %d partidos.', $division->getName(), count($matches));
+
+        if ($pendingGroupStage > 0) {
+            $message = sprintf(
+                'Cuadro de «%s» generado con %d partidos: la liguilla tiene %d partidos pendientes, así que los cruces se asignan con la clasificación actual y no se recalculan después.',
+                $division->getName(),
+                count($matches),
+                $pendingGroupStage
+            );
+        }
+
         return $this->redirectToRoute('admin_match_index', [
-            'msg' => sprintf('Cuadro de «%s» generado con %d partidos.', $division->getName(), count($matches)),
+            'fase' => self::PHASE_KNOCKOUT,
+            'msg' => $message,
         ]);
     }
 
@@ -283,15 +432,17 @@ final class MatchController extends AbstractController
         return true;
     }
 
-    private function hasKnockoutMatches(Division $division): bool
+    private function countGroupStageMatches(TournamentGroup $group): int
     {
-        foreach ($division->getMatches() as $match) {
-            if (MatchPhase::GROUP_STAGE !== $match->getPhase()) {
-                return true;
+        $total = 0;
+
+        foreach ($group->getMatches() as $match) {
+            if (MatchPhase::GROUP_STAGE === $match->getPhase()) {
+                ++$total;
             }
         }
 
-        return false;
+        return $total;
     }
 }
 

@@ -12,7 +12,7 @@
                 · {{ match.player1 ? match.player1.name : 'Por definir' }} vs {{ match.player2 ? match.player2.name : 'Por definir' }}
             </div>
         </div>
-        <a class="btn btn-outline-secondary" href="{{ path('admin_match_index') }}">Volver</a>
+        <a class="btn btn-outline-secondary" href="{{ path('admin_match_index', {fase: (match.phase.isKnockout ? 'final' : 'liguilla')}) }}">Volver</a>
     </div>
 
     <div class="card shadow-sm">
@@ -58,7 +58,7 @@
 
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary">Guardar acta</button>
-                    <a class="btn btn-outline-secondary" href="{{ path('admin_match_index') }}">Cancelar</a>
+                    <a class="btn btn-outline-secondary" href="{{ path('admin_match_index', {fase: (match.phase.isKnockout ? 'final' : 'liguilla')}) }}">Cancelar</a>
                 </div>
             {{ form_end(form) }}
         </div>

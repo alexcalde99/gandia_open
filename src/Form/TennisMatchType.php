@@ -58,7 +58,6 @@ final class TennisMatchType extends AbstractType
                 'label' => 'Fase',
                 'class' => MatchPhase::class,
                 'choice_label' => static fn (MatchPhase $phase): string => $phase->label(),
-                'choice_label' => static fn (MatchPhase $phase): string => $phase->label(),
                 'constraints' => [new Assert\NotNull(message: 'Selecciona una fase.')],
             ])
             ->add('roundLabel', TextType::class, [

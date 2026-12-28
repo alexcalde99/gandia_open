@@ -4,5 +4,5 @@
 {% block heading %}{{ is_edit ? 'Editar partido #' ~ match.id : 'Nuevo partido' }}{% endblock %}
 
 {% block cancel_link %}
-    <a class="btn btn-outline-secondary" href="{{ path('admin_match_index') }}">Volver</a>
+    <a class="btn btn-outline-secondary" href="{{ path('admin_match_index', {fase: (match.phase.isKnockout ? 'final' : 'liguilla')}) }}">Volver</a>
 {% endblock %}

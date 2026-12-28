@@ -13,6 +13,7 @@ use App\Entity\Tournament;
 use App\Entity\TournamentGroup;
 use App\Enum\MatchStatus;
 use App\Form\TournamentType;
+use App\Tournament\ScoringRule;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -24,6 +25,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class TournamentController extends AbstractController
 {
+    private const TAB_INFO = 'resumen';
+    private const TAB_GROUP_STAGE = 'liguilla';
+    private const TAB_KNOCKOUT = 'final';
+
+    /**
+     * Pestañas de la ficha del torneo: información general y las dos fases con sus partidos.
+     *
+     * @var list<string>
+     */
+    private const TABS = [self::TAB_INFO, self::TAB_GROUP_STAGE, self::TAB_KNOCKOUT];
+
     public function __construct(private readonly EntityManagerInterface $entityManager)
     {
     }
@@ -37,7 +49,7 @@ final class TournamentController extends AbstractController
     }
 
     #[Route('/admin/tournaments/{id}', name: 'admin_tournament_show', methods: ['GET'], requirements: ['id' => '\d+'])]
-    public function show(int $id): Response
+    public function show(int $id, Request $request): Response
     {
         $tournament = $this->entityManager->find(Tournament::class, $id);
 
@@ -45,26 +57,54 @@ final class TournamentController extends AbstractController
             throw $this->createNotFoundException(sprintf('Torneo %d no encontrado.', $id));
         }
 
-        $matches = $this->entityManager->getRepository(TennisMatch::class)->findByTournamentOrdered($tournament);
-        $pendingMatches = 0;
+        $tab = $request->query->getString('tab', self::TAB_INFO);
 
-        foreach ($matches as $match) {
-            if (MatchStatus::PENDING === $match->getStatus()) {
-                ++$pendingMatches;
-            }
+        if (!in_array($tab, self::TABS, true)) {
+            $tab = self::TAB_INFO;
         }
+
+        $matchRepository = $this->entityManager->getRepository(TennisMatch::class);
+        $groupStageMatches = $matchRepository->findGroupStageOrdered($tournament);
+        $knockoutMatches = $matchRepository->findKnockoutOrdered($tournament);
 
         return $this->render('admin/tournament/show.html.twig', [
             'tournament' => $tournament,
+            'tab' => $tab,
             'divisions' => $this->entityManager->getRepository(Division::class)->findByTournamentOrdered($tournament),
             'groups' => $this->entityManager->getRepository(TournamentGroup::class)->findByTournament($tournament),
             'registrations' => $this->entityManager->getRepository(Registration::class)->findByTournament($tournament),
             'payments' => $this->entityManager->getRepository(Payment::class)->findByTournament($tournament),
-            'matches' => $matches,
-            'pendingMatches' => $pendingMatches,
             'prizePayouts' => $this->entityManager->getRepository(PrizePayout::class)->findByTournamentOrderedByPosition($tournament),
             'incomeCents' => $this->entityManager->getRepository(Payment::class)->sumAmountByTournament($tournament),
+            'group_stage_matches' => $groupStageMatches,
+            'knockout_matches' => $knockoutMatches,
+            'group_stage_count' => count($groupStageMatches),
+            'knockout_count' => count($knockoutMatches),
+            'pending_matches' => $this->countPending($groupStageMatches, $knockoutMatches),
+            'pending_group_stage' => $this->countPending($groupStageMatches),
+            'pending_knockout' => $this->countPending($knockoutMatches),
+            'scoring_rule' => ScoringRule::forMatch($tournament),
         ]);
+    }
+
+    /**
+     * Partidos pendientes de acta en una o varias listas de partidos.
+     *
+     * @param list<TennisMatch> ...$matchLists
+     */
+    private function countPending(array ...$matchLists): int
+    {
+        $pending = 0;
+
+        foreach ($matchLists as $matches) {
+            foreach ($matches as $match) {
+                if (MatchStatus::PENDING === $match->getStatus()) {
+                    ++$pending;
+                }
+            }
+        }
+
+        return $pending;
     }
 
     #[Route('/admin/tournaments/new', name: 'admin_tournament_new', methods: ['GET', 'POST'])]

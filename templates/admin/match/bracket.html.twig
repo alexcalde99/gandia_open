@@ -5,13 +5,18 @@
 {% block body %}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <h1 class="h3 mb-0">Generar cuadro eliminatorio</h1>
-        <a class="btn btn-outline-secondary" href="{{ path('admin_match_index') }}">Volver a partidos</a>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" href="{{ path('admin_match_group_stage') }}">Generar liguilla</a>
+            <a class="btn btn-outline-secondary" href="{{ path('admin_match_index', {fase: 'final'}) }}">Volver a partidos</a>
+        </div>
     </div>
 
     <div class="alert alert-info">
         El cuadro se genera con los clasificados de los grupos A y B (8 por grupo) según el formato
         «dos grupos, cruce de los 8 primeros». Se crean octavos, cuartos, semifinales, tercer y cuarto
-        puesto y final, enlazados entre sí.
+        puesto y final, enlazados entre sí. La liguilla de cada grupo debe estar generada, pero no hace
+        falta que esté completa: si quedan partidos pendientes, los cruces se asignan con la clasificación
+        vigente en ese momento y no se recalculan después.
     </div>
 
     <div class="card shadow-sm">
@@ -23,20 +28,33 @@
                     <th>Torneo</th>
                     <th class="text-end">Grupos</th>
                     <th class="text-end">Partidos</th>
+                    <th>Liguilla</th>
                     <th class="text-end">Acciones</th>
                 </tr>
                 </thead>
                 <tbody>
                 {% for division in divisions %}
+                    {% set liguilla = division.matches|filter(m => m.phase.value == 'group_stage') %}
+                    {% set jugados = liguilla|filter(m => m.completed)|length %}
+                    {% set pendientes = liguilla|length - jugados %}
                     <tr>
                         <td class="fw-semibold">{{ division.name }}</td>
                         <td>{{ division.tournament ? division.tournament.name : '—' }}</td>
                         <td class="text-end">{{ division.groups|length }}</td>
                         <td class="text-end">{{ division.matches|length }}</td>
+                        <td>
+                            {% if liguilla|length == 0 %}
+                                <span class="badge text-bg-secondary">Sin generar</span>
+                            {% elseif pendientes > 0 %}
+                                <span class="badge text-bg-warning">{{ jugados }}/{{ liguilla|length }} jugados</span>
+                            {% else %}
+                                <span class="badge text-bg-success">Completa</span>
+                            {% endif %}
+                        </td>
                         <td class="text-end">
                             <form method="post" action="{{ path('admin_match_bracket_generate') }}" class="d-inline"
                                   data-turbo="false"
-                                  data-confirm="¿Generar el cuadro eliminatorio de «{{ division.name }}»?">
+                                  data-confirm="{% if pendientes > 0 %}La liguilla de «{{ division.name }}» tiene {{ pendientes }} partidos pendientes: el cuadro se generará con la clasificación actual. ¿Continuar?{% else %}¿Generar el cuadro eliminatorio de «{{ division.name }}»?{% endif %}">
                                 <input type="hidden" name="division" value="{{ division.id }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
                                 <button type="submit" class="btn btn-sm btn-primary">Generar cuadro</button>
@@ -45,7 +63,7 @@
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="5" class="text-center text-body-secondary py-4">
+                        <td colspan="6" class="text-center text-body-secondary py-4">
                             No hay divisiones con un formato que admita generación de cuadro.
                         </td>
                     </tr>

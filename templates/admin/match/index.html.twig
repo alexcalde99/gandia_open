@@ -4,18 +4,36 @@
 {% block heading %}Partidos{% endblock %}
 
 {% block actions %}
-    <a class="btn btn-outline-secondary" href="{{ path('admin_match_bracket') }}">Generar cuadro</a>
+    {% if is_knockout %}
+        <a class="btn btn-outline-secondary" href="{{ path('admin_match_bracket') }}">Generar cuadro</a>
+    {% else %}
+        <a class="btn btn-outline-secondary" href="{{ path('admin_match_group_stage') }}">Generar liguilla</a>
+    {% endif %}
     <a class="btn btn-primary" href="{{ path('admin_match_new') }}">Nuevo partido</a>
 {% endblock %}
 
 {% block list %}
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+            <a class="nav-link{{ is_knockout ? '' : ' active' }}" href="{{ path('admin_match_index', {fase: 'liguilla'}) }}">
+                Fase Liguilla
+                <span class="badge text-bg-light border ms-1">{{ group_stage_count }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link{{ is_knockout ? ' active' : '' }}" href="{{ path('admin_match_index', {fase: 'final'}) }}">
+                Fase Final
+                <span class="badge text-bg-light border ms-1">{{ knockout_count }}</span>
+            </a>
+        </li>
+    </ul>
+
     <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                 <tr>
                     <th>#</th>
-                    <th>Fase</th>
                     <th>Ronda</th>
                     <th>Jugador 1</th>
                     <th>Jugador 2</th>
@@ -26,10 +44,19 @@
                 </tr>
                 </thead>
                 <tbody>
+                {% set current_section = null %}
                 {% for match in matches %}
+                    {% set section = is_knockout ? match.phase.label : (match.group ? match.group.name : 'Sin grupo') %}
+
+                    {% if section != current_section %}
+                        {% set current_section = section %}
+                        <tr class="table-light">
+                            <td colspan="8" class="fw-semibold text-uppercase small">{{ section }}</td>
+                        </tr>
+                    {% endif %}
+
                     <tr>
                         <td>{{ match.id }}</td>
-                        <td>{{ match.phase.label }}</td>
                         <td>{{ match.roundLabel ?? '—' }}</td>
                         <td>{{ match.player1 ? match.player1.name : 'Por definir' }}</td>
                         <td>{{ match.player2 ? match.player2.name : 'Por definir' }}</td>
@@ -52,14 +79,20 @@
                             <a class="btn btn-sm btn-outline-success" href="{{ path('admin_match_result', {id: match.id}) }}">Acta</a>
                             <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_match_edit', {id: match.id}) }}">Editar</a>
                             {% include 'admin/_delete_form.html.twig' with {
-                                action: path('admin_match_delete', {id: match.id}),
+                                action: path('admin_match_delete', {id: match.id, fase: phase}),
                                 confirm: '¿Eliminar el partido #' ~ match.id ~ '?'
                             } %}
                         </td>
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="9" class="text-center text-body-secondary py-4">Todavía no hay partidos.</td>
+                        <td colspan="8" class="text-center text-body-secondary py-4">
+                            {% if is_knockout %}
+                                Todavía no hay partidos de la fase final.
+                            {% else %}
+                                Todavía no hay partidos de liguilla.
+                            {% endif %}
+                        </td>
                     </tr>
                 {% endfor %}
                 </tbody>

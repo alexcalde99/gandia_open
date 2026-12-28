@@ -90,6 +90,28 @@ final class AdminRoutingTest extends WebTestCase
         self::assertSame([], $failures, "Rutas admin GET que no responden 200:\n".implode("\n", $failures));
     }
 
+    public function testTournamentShowTabsReturnOk(): void
+    {
+        $router = $this->router();
+        $failures = [];
+
+        foreach (['resumen', 'liguilla', 'final'] as $tab) {
+            $url = $router->generate('admin_tournament_show', [
+                'id' => $this->ids['tournament'],
+                'tab' => $tab,
+            ]);
+            $this->client->request('GET', $url);
+
+            $status = $this->client->getResponse()->getStatusCode();
+
+            if (200 !== $status) {
+                $failures[] = sprintf('tab=%s (%s) → HTTP %d', $tab, $url, $status);
+            }
+        }
+
+        self::assertSame([], $failures, "Pestañas de la ficha del torneo que no responden 200:\n".implode("\n", $failures));
+    }
+
     public function testAdminGetRouteListIsExhaustive(): void
     {
         $discovered = [];

@@ -1,0 +1,85 @@
+{#
+    Tabla de partidos de una fase del torneo, con DataTable propio (public/js/admin.js):
+    búsqueda, orden por columna y paginación sobre <table data-datatable>.
+
+    Parámetros:
+      matches        list<TennisMatch>  partidos ya ordenados por el repositorio
+      show_group     bool               true = liguilla (Grupo/Jornada), false = fase final (Fase/Ronda)
+      fase           string             pestaña a la que volver tras borrar ('liguilla' | 'final')
+      pending_count  int                partidos pendientes de acta en esta fase
+      heading        string             título de la tarjeta
+      generate_route string             ruta del generador de la fase
+      generate_label string             texto del botón del generador
+      empty_text     string             mensaje cuando la fase todavía no tiene partidos
+#}
+<div class="card shadow-sm">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-semibold">
+            {{ heading }}
+            {% if pending_count > 0 %}
+                <span class="badge text-bg-warning ms-2">{{ pending_count }} pendientes</span>
+            {% endif %}
+        </span>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path(generate_route) }}">{{ generate_label }}</a>
+            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_match_new') }}">Nuevo partido</a>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" data-datatable data-datatable-page-size="10">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>División</th>
+                <th>{{ show_group ? 'Grupo' : 'Fase' }}</th>
+                <th>{{ show_group ? 'Jornada' : 'Ronda' }}</th>
+                <th>Jugador 1</th>
+                <th>Jugador 2</th>
+                <th>Marcador</th>
+                <th class="text-end">Puntos</th>
+                <th>Estado</th>
+                <th class="text-end" data-datatable-sortable="false">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for match in matches %}
+                <tr>
+                    <td data-sort="{{ match.id }}">{{ match.id }}</td>
+                    <td>{{ match.division ? match.division.name : '—' }}</td>
+                    <td>{{ show_group ? (match.group ? match.group.name : 'Sin grupo') : match.phase.label }}</td>
+                    <td>{{ match.roundLabel ?? '—' }}</td>
+                    <td>{{ match.player1 ? match.player1.name : 'Por definir' }}</td>
+                    <td>{{ match.player2 ? match.player2.name : 'Por definir' }}</td>
+                    <td>
+                        {% for set in match.sets %}
+                            <span class="badge text-bg-light border">{{ set.player1Games }}-{{ set.player2Games }}</span>
+                        {% else %}
+                            —
+                        {% endfor %}
+                    </td>
+                    <td class="text-end">
+                        {% if match.player1Points is not null or match.player2Points is not null %}
+                            {{ match.player1Points ?? 0 }} - {{ match.player2Points ?? 0 }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>{{ match.status.label }}</td>
+                    <td class="text-end text-nowrap" data-datatable-skip-search="true">
+                        <a class="btn btn-sm btn-outline-success" href="{{ path('admin_match_result', {id: match.id}) }}">Acta</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_match_edit', {id: match.id}) }}">Editar</a>
+                        {% include 'admin/_delete_form.html.twig' with {
+                            action: path('admin_match_delete', {id: match.id, fase: fase}),
+                            confirm: '¿Eliminar el partido #' ~ match.id ~ '?'
+                        } %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="10" class="text-center text-body-secondary py-4">{{ empty_text }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

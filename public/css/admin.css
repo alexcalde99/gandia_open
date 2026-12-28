@@ -424,4 +424,52 @@ body {
     .adm-ball { width: 110px; height: 110px; right: -2.8rem; }
 }
 
+/* 7. DataTable de tablas admin (admin.js) ----------------------------------- */
+.adm-dt__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.85rem 1rem 0.5rem;
+}
+
+.adm-dt__search {
+    flex: 1 1 15rem;
+    max-width: 22rem;
+    font-family: var(--adm-mono);
+    font-size: 0.85rem;
+}
+
+.adm-dt__size {
+    flex: 0 0 auto;
+    width: auto;
+    font-family: var(--adm-mono);
+    font-size: 0.85rem;
+}
+
+.adm-dt__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem 0.85rem;
+}
+
+.adm-dt__info {
+    font-family: var(--adm-mono);
+    font-size: 0.78rem;
+    color: var(--adm-muted);
+}
+
+.adm-dt__footer .pagination { margin: 0; }
+.adm-dt__footer .page-link { font-family: var(--adm-mono); font-size: 0.78rem; }
+
+th.adm-dt__sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+th.adm-dt__sortable::after { content: "\2195"; margin-left: 0.3rem; opacity: 0.45; font-size: 0.85em; }
+th.adm-dt__sortable:hover::after { opacity: 0.8; }
+th.adm-dt__sortable[aria-sort="ascending"]::after { content: "\2191"; opacity: 1; }
+th.adm-dt__sortable[aria-sort="descending"]::after { content: "\2193"; opacity: 1; }
+
 

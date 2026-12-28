@@ -18,297 +18,319 @@
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        {% set cards = [
-            { label: 'Divisiones', value: divisions|length },
-            { label: 'Grupos', value: groups|length },
-            { label: 'Inscripciones', value: registrations|length },
-            { label: 'Partidos', value: matches|length },
-            { label: 'Pendientes', value: pendingMatches },
-            { label: 'Premios', value: prizePayouts|length }
-        ] %}
-        {% for card in cards %}
-            <div class="col-6 col-lg-2">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <div class="text-body-secondary text-uppercase small">{{ card.label }}</div>
-                        <div class="fs-3 fw-semibold">{{ card.value }}</div>
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+            <a class="nav-link{{ tab == 'resumen' ? ' active' }}" href="{{ path('admin_tournament_show', {id: tournament.id, tab: 'resumen'}) }}">Información</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link{{ tab == 'liguilla' ? ' active' }}" href="{{ path('admin_tournament_show', {id: tournament.id, tab: 'liguilla'}) }}">
+                Fase Liguilla
+                <span class="badge text-bg-light border ms-1">{{ group_stage_count }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link{{ tab == 'final' ? ' active' }}" href="{{ path('admin_tournament_show', {id: tournament.id, tab: 'final'}) }}">
+                Fase Final
+                <span class="badge text-bg-light border ms-1">{{ knockout_count }}</span>
+            </a>
+        </li>
+    </ul>
+
+    {% if tab == 'resumen' %}
+        <div class="row g-3 mb-4">
+            {% set cards = [
+                { label: 'Divisiones', value: divisions|length },
+                { label: 'Grupos', value: groups|length },
+                { label: 'Inscripciones', value: registrations|length },
+                { label: 'Partidos', value: group_stage_count + knockout_count },
+                { label: 'Pendientes', value: pending_matches },
+                { label: 'Premios', value: prizePayouts|length }
+            ] %}
+            {% for card in cards %}
+                <div class="col-6 col-lg-2">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="text-body-secondary text-uppercase small">{{ card.label }}</div>
+                            <div class="fs-3 fw-semibold">{{ card.value }}</div>
+                        </div>
                     </div>
                 </div>
+            {% endfor %}
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Configuración del torneo</span>
+                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_tournament_edit', {id: tournament.id}) }}">Editar</a>
             </div>
-        {% endfor %}
-    </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 col-lg-3">Cuota de inscripción</dt>
+                    <dd class="col-sm-8 col-lg-9">{{ (tournament.entryFeeAmount / 100)|number_format(2, ',', '.') }} €</dd>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">Divisiones</span>
-            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_division_new') }}">Nueva división</a>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                <tr>
-                    <th>División</th>
-                    <th>Formato</th>
-                    <th class="text-end">Clasificados/grupo</th>
-                    <th class="text-end">Cuadro</th>
-                    <th class="text-end">Grupos</th>
-                    <th class="text-end">Partidos</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for division in divisions %}
-                    <tr>
-                        <td class="fw-semibold">{{ division.name }}</td>
-                        <td>{{ division.format.label }}</td>
-                        <td class="text-end">{{ division.qualifiersPerGroup }}</td>
-                        <td class="text-end">{{ division.bracketSize }}</td>
-                        <td class="text-end">{{ division.groups|length }}</td>
-                        <td class="text-end">{{ division.matches|length }}</td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_division_edit', {id: division.id}) }}">Editar</a>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="7" class="text-center text-body-secondary py-4">Este torneo todavía no tiene divisiones.</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+                    <dt class="col-sm-4 col-lg-3">Fase de liguilla</dt>
+                    <dd class="col-sm-8 col-lg-9">
+                        {{ tournament.groupStageStart ? tournament.groupStageStart|date('d/m/Y') : '—' }} – {{ tournament.groupStageEnd ? tournament.groupStageEnd|date('d/m/Y') : '—' }}
+                        <span class="text-body-secondary">· mínimo {{ tournament.minMatchesRequired }} partidos antes del {{ tournament.minMatchesDeadline ? tournament.minMatchesDeadline|date('d/m/Y') : '—' }}</span>
+                    </dd>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">Grupos</span>
-            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_group_new') }}">Nuevo grupo</a>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                <tr>
-                    <th>Grupo</th>
-                    <th>División</th>
-                    <th class="text-end">Clasificados</th>
-                    <th class="text-end">Inscritos</th>
-                    <th class="text-end">Partidos</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for group in groups %}
-                    <tr>
-                        <td class="fw-semibold">
-                            <a href="{{ path('admin_standings_show', {id: group.id}) }}">{{ group.name }}</a>
-                        </td>
-                        <td>{{ group.division ? group.division.name : '—' }}</td>
-                        <td class="text-end">{{ group.qualifiersCount }}</td>
-                        <td class="text-end">{{ group.registrations|length }}</td>
-                        <td class="text-end">{{ group.matches|length }}</td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin_standings_show', {id: group.id}) }}">Clasificación</a>
-                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_group_edit', {id: group.id}) }}">Editar</a>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="6" class="text-center text-body-secondary py-4">Este torneo todavía no tiene grupos.</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+                    <dt class="col-sm-4 col-lg-3">Fase final</dt>
+                    <dd class="col-sm-8 col-lg-9">{{ tournament.knockoutStart ? tournament.knockoutStart|date('d/m/Y') : '—' }} – {{ tournament.knockoutEnd ? tournament.knockoutEnd|date('d/m/Y') : '—' }}</dd>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">Inscripciones</span>
-            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_registration_new') }}">Nueva inscripción</a>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                <tr>
-                    <th>Jugador</th>
-                    <th>Grupo</th>
-                    <th class="text-end">Pagada</th>
-                    <th class="text-end">Partidos plazo</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for registration in registrations %}
-                    <tr>
-                        <td class="fw-semibold">{{ registration.player ? registration.player.name : '—' }}</td>
-                        <td>{{ registration.group ? registration.group.name : '—' }}</td>
-                        <td class="text-end">
-                            <span class="badge {{ registration.paid ? 'text-bg-success' : 'text-bg-secondary' }}">{{ registration.paid ? 'Sí' : 'No' }}</span>
-                        </td>
-                        <td class="text-end">{{ registration.matchesPlayedBeforeDeadline }}</td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_registration_edit', {id: registration.id}) }}">Editar</a>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center text-body-secondary py-4">Este torneo todavía no tiene inscripciones.</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+                    <dt class="col-sm-4 col-lg-3">Puntuación de liguilla</dt>
+                    <dd class="col-sm-8 col-lg-9">
+                        Sets directos {{ scoring_rule.straightSetsWin }} / {{ scoring_rule.straightSetsLoss }} (ganador / perdedor) ·
+                        Súper tie-break {{ scoring_rule.superTieBreakWin }} / {{ scoring_rule.superTieBreakLoss }}
+                        {% if tournament.scoringEffectiveFrom %}
+                            <span class="text-body-secondary">· vigente desde el {{ tournament.scoringEffectiveFrom|date('d/m/Y') }}</span>
+                        {% endif %}
+                    </dd>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">Pagos</span>
-            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_payment_new') }}">Nuevo pago</a>
+                    <dt class="col-sm-4 col-lg-3">Reparto de premios</dt>
+                    <dd class="col-sm-8 col-lg-9 mb-0">
+                        {% for position, percentage in tournament.prizePercentages %}
+                            <span class="badge text-bg-light border me-1">{{ position }}º · {{ percentage }} %</span>
+                        {% endfor %}
+                    </dd>
+                </dl>
+            </div>
         </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Inscripción</th>
-                    <th>Método</th>
-                    <th class="text-end">Importe</th>
-                    <th>Fecha</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for payment in payments %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Divisiones</span>
+                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_division_new') }}">Nueva división</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
                     <tr>
-                        <td>{{ payment.id }}</td>
-                        <td>
-                            {% if payment.registration %}
-                                {{ payment.registration.player ? payment.registration.player.name : '—' }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if payment.method == 'bizum' %}Bizum{% elseif payment.method == 'cash' %}Efectivo{% else %}Transferencia{% endif %}
-                        </td>
-                        <td class="text-end">{{ (payment.amount / 100)|number_format(2, ',', '.') }} €</td>
-                        <td>{{ payment.paidAt ? payment.paidAt|date('d/m/Y') : '—' }}</td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_payment_edit', {id: payment.id}) }}">Editar</a>
-                        </td>
+                        <th>División</th>
+                        <th>Formato</th>
+                        <th class="text-end">Clasificados/grupo</th>
+                        <th class="text-end">Cuadro</th>
+                        <th class="text-end">Grupos</th>
+                        <th class="text-end">Partidos</th>
+                        <th class="text-end">Acciones</th>
                     </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="6" class="text-center text-body-secondary py-4">Este torneo todavía no tiene pagos registrados.</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-                <tfoot>
-                <tr>
-                    <th colspan="3">Total ingresado</th>
-                    <th class="text-end">{{ (incomeCents / 100)|number_format(2, ',', '.') }} €</th>
-                    <th colspan="2"></th>
-                </tr>
-                </tfoot>
-            </table>
+                    </thead>
+                    <tbody>
+                    {% for division in divisions %}
+                        <tr>
+                            <td class="fw-semibold">{{ division.name }}</td>
+                            <td>{{ division.format.label }}</td>
+                            <td class="text-end">{{ division.qualifiersPerGroup }}</td>
+                            <td class="text-end">{{ division.bracketSize }}</td>
+                            <td class="text-end">{{ division.groups|length }}</td>
+                            <td class="text-end">{{ division.matches|length }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_division_edit', {id: division.id}) }}">Editar</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-body-secondary py-4">Este torneo todavía no tiene divisiones.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">
-                Partidos
-                {% if pendingMatches > 0 %}
-                    <span class="badge text-bg-warning ms-2">{{ pendingMatches }} pendientes</span>
-                {% endif %}
-            </span>
-            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_match_new') }}">Nuevo partido</a>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Fase</th>
-                    <th>Ronda</th>
-                    <th>Jugador 1</th>
-                    <th>Jugador 2</th>
-                    <th>Marcador</th>
-                    <th>Estado</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for match in matches %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Grupos</span>
+                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_group_new') }}">Nuevo grupo</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
                     <tr>
-                        <td>{{ match.id }}</td>
-                        <td>{{ match.phase.label }}</td>
-                        <td>{{ match.roundLabel ?? '—' }}</td>
-                        <td>{{ match.player1 ? match.player1.name : 'Por definir' }}</td>
-                        <td>{{ match.player2 ? match.player2.name : 'Por definir' }}</td>
-                        <td>
-                            {% for set in match.sets %}
-                                <span class="badge text-bg-light border">{{ set.player1Games }}-{{ set.player2Games }}</span>
-                            {% else %}
-                                —
-                            {% endfor %}
-                        </td>
-                        <td>{{ match.status.label }}</td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-success" href="{{ path('admin_match_result', {id: match.id}) }}">Acta</a>
-                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_match_edit', {id: match.id}) }}">Editar</a>
-                        </td>
+                        <th>Grupo</th>
+                        <th>División</th>
+                        <th class="text-end">Clasificados</th>
+                        <th class="text-end">Inscritos</th>
+                        <th class="text-end">Partidos</th>
+                        <th class="text-end">Acciones</th>
                     </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="8" class="text-center text-body-secondary py-4">Este torneo todavía no tiene partidos.</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                    {% for group in groups %}
+                        <tr>
+                            <td class="fw-semibold">
+                                <a href="{{ path('admin_standings_show', {id: group.id}) }}">{{ group.name }}</a>
+                            </td>
+                            <td>{{ group.division ? group.division.name : '—' }}</td>
+                            <td class="text-end">{{ group.qualifiersCount }}</td>
+                            <td class="text-end">{{ group.registrations|length }}</td>
+                            <td class="text-end">{{ group.matches|length }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin_standings_show', {id: group.id}) }}">Clasificación</a>
+                                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_group_edit', {id: group.id}) }}">Editar</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-body-secondary py-4">Este torneo todavía no tiene grupos.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Inscripciones</span>
+                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_registration_new') }}">Nueva inscripción</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Jugador</th>
+                        <th>Grupo</th>
+                        <th class="text-end">Pagada</th>
+                        <th class="text-end">Partidos plazo</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for registration in registrations %}
+                        <tr>
+                            <td class="fw-semibold">{{ registration.player ? registration.player.name : '—' }}</td>
+                            <td>{{ registration.group ? registration.group.name : '—' }}</td>
+                            <td class="text-end">
+                                <span class="badge {{ registration.paid ? 'text-bg-success' : 'text-bg-secondary' }}">{{ registration.paid ? 'Sí' : 'No' }}</span>
+                            </td>
+                            <td class="text-end">{{ registration.matchesPlayedBeforeDeadline }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_registration_edit', {id: registration.id}) }}">Editar</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-body-secondary py-4">Este torneo todavía no tiene inscripciones.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">Premios</span>
-            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_prize_payout_new') }}">Nuevo premio</a>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                <tr>
-                    <th class="text-end">Posición</th>
-                    <th>Jugador</th>
-                    <th class="text-end">%</th>
-                    <th class="text-end">Importe</th>
-                    <th class="text-end">Pagado</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for payout in prizePayouts %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Pagos</span>
+                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_payment_new') }}">Nuevo pago</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
                     <tr>
-                        <td class="text-end">{{ payout.position }}º</td>
-                        <td class="fw-semibold">{{ payout.player ? payout.player.name : '—' }}</td>
-                        <td class="text-end">{{ payout.percentage }} %</td>
-                        <td class="text-end">{{ (payout.amount / 100)|number_format(2, ',', '.') }} €</td>
-                        <td class="text-end">
-                            <span class="badge {{ payout.paid ? 'text-bg-success' : 'text-bg-secondary' }}">{{ payout.paid ? 'Sí' : 'No' }}</span>
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_prize_payout_edit', {id: payout.id}) }}">Editar</a>
-                        </td>
+                        <th>#</th>
+                        <th>Inscripción</th>
+                        <th>Método</th>
+                        <th class="text-end">Importe</th>
+                        <th>Fecha</th>
+                        <th class="text-end">Acciones</th>
                     </tr>
-                {% else %}
+                    </thead>
+                    <tbody>
+                    {% for payment in payments %}
+                        <tr>
+                            <td>{{ payment.id }}</td>
+                            <td>
+                                {% if payment.registration %}
+                                    {{ payment.registration.player ? payment.registration.player.name : '—' }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if payment.method == 'bizum' %}Bizum{% elseif payment.method == 'cash' %}Efectivo{% else %}Transferencia{% endif %}
+                            </td>
+                            <td class="text-end">{{ (payment.amount / 100)|number_format(2, ',', '.') }} €</td>
+                            <td>{{ payment.paidAt ? payment.paidAt|date('d/m/Y') : '—' }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_payment_edit', {id: payment.id}) }}">Editar</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-body-secondary py-4">Este torneo todavía no tiene pagos registrados.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                    <tfoot>
                     <tr>
-                        <td colspan="6" class="text-center text-body-secondary py-4">Este torneo todavía no tiene premios registrados.</td>
+                        <th colspan="3">Total ingresado</th>
+                        <th class="text-end">{{ (incomeCents / 100)|number_format(2, ',', '.') }} €</th>
+                        <th colspan="2"></th>
                     </tr>
-                {% endfor %}
-                </tbody>
-            </table>
+                    </tfoot>
+                </table>
+            </div>
         </div>
-    </div>
-
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Premios</span>
+                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_prize_payout_new') }}">Nuevo premio</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th class="text-end">Posición</th>
+                        <th>Jugador</th>
+                        <th class="text-end">%</th>
+                        <th class="text-end">Importe</th>
+                        <th class="text-end">Pagado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for payout in prizePayouts %}
+                        <tr>
+                            <td class="text-end">{{ payout.position }}º</td>
+                            <td class="fw-semibold">{{ payout.player ? payout.player.name : '—' }}</td>
+                            <td class="text-end">{{ payout.percentage }} %</td>
+                            <td class="text-end">{{ (payout.amount / 100)|number_format(2, ',', '.') }} €</td>
+                            <td class="text-end">
+                                <span class="badge {{ payout.paid ? 'text-bg-success' : 'text-bg-secondary' }}">{{ payout.paid ? 'Sí' : 'No' }}</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_prize_payout_edit', {id: payout.id}) }}">Editar</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-body-secondary py-4">Este torneo todavía no tiene premios registrados.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% elseif tab == 'liguilla' %}
+        {% include 'admin/tournament/_matches_table.html.twig' with {
+            matches: group_stage_matches,
+            show_group: true,
+            fase: 'liguilla',
+            pending_count: pending_group_stage,
+            heading: 'Partidos de liguilla',
+            generate_route: 'admin_match_group_stage',
+            generate_label: 'Generar liguilla',
+            empty_text: 'Este torneo todavía no tiene partidos de liguilla.'
+        } only %}
+    {% else %}
+        {% include 'admin/tournament/_matches_table.html.twig' with {
+            matches: knockout_matches,
+            show_group: false,
+            fase: 'final',
+            pending_count: pending_knockout,
+            heading: 'Partidos de la fase final',
+            generate_route: 'admin_match_bracket',
+            generate_label: 'Generar cuadro',
+            empty_text: 'Este torneo todavía no tiene partidos de la fase final.'
+        } only %}
+    {% endif %}
 {% endblock %}
+
