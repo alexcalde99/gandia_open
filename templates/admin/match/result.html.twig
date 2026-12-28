@@ -1,0 +1,66 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}Acta · Partido #{{ match.id }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Acta · Partido #{{ match.id }}</h1>
+            <div class="text-body-secondary small">
+                {{ match.phase.label }}
+                {% if match.roundLabel %}· {{ match.roundLabel }}{% endif %}
+                · {{ match.player1 ? match.player1.name : 'Por definir' }} vs {{ match.player2 ? match.player2.name : 'Por definir' }}
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary" href="{{ path('admin_match_index') }}">Volver</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {{ form_start(form, {'attr': {'data-turbo': 'false'}}) }}
+                {{ form_errors(form) }}
+
+                <div class="row">
+                    <div class="col-md-4">{{ form_row(form.status) }}</div>
+                    <div class="col-md-4">{{ form_row(form.winner) }}</div>
+                    <div class="col-md-4">{{ form_row(form.playedAt) }}</div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">{{ form_row(form.decidedBySuperTieBreak) }}</div>
+                    <div class="col-md-4">{{ form_row(form.player1Points) }}</div>
+                    <div class="col-md-4">{{ form_row(form.player2Points) }}</div>
+                </div>
+
+                <div class="mb-3"
+                     data-collection
+                     data-prototype="{{ form_widget(form.sets.vars.prototype)|e('html_attr') }}"
+                     data-next-index="{{ form.sets|length }}">
+                    <label class="form-label d-block">Parciales</label>
+                    <div data-collection-items>
+                        {% for setForm in form.sets %}
+                            <div class="row g-2 align-items-start mb-2 border-bottom pb-2" data-collection-item>
+                                <div class="col-6 col-md-2">{{ form_row(setForm.setNumber) }}</div>
+                                <div class="col-6 col-md-3">{{ form_row(setForm.player1Games) }}</div>
+                                <div class="col-6 col-md-3">{{ form_row(setForm.player2Games) }}</div>
+                                <div class="col-6 col-md-2">{{ form_row(setForm.isSuperTieBreak) }}</div>
+                                <div class="col-12 col-md-2 pt-md-4">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-collection-remove>Quitar</button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-collection-add>+ Añadir parcial</button>
+                    <div class="form-text">
+                        Sets 1 y 2 con games; si hay empate a 1 set, añade el súper tie-break (set 3, 10 puntos y 2 de diferencia).
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Guardar acta</button>
+                    <a class="btn btn-outline-secondary" href="{{ path('admin_match_index') }}">Cancelar</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

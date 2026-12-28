@@ -1,0 +1,29 @@
+
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> seguridad / temporales ###
+# IDE: .idea expone IP interna del DEV, usuario SSH y docroot (webServers.xml/deployment.xml)
+/.idea/
+/.cline/
+# Snapshots del proyecto: contienen .env.local y las BDs sqlite (data_dev.db, data_test.db)
+/*.zip
+*.zip
+# Ficheros temporales de diagnóstico
+/_out.txt
+/out.txt
+/_probe_*
+/_tmp_*
+###< seguridad / temporales ###

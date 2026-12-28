@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acceso · Gandia Open 26/27</title>
+    <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
+</head>
+<body class="bg-body-tertiary">
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100 py-4">
+        <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-1">Gandia Open 26/27</h1>
+                    <p class="text-body-secondary small mb-4">Panel de administración</p>
+
+                    {% if app.request.query.get('msg') %}
+                        <div class="alert alert-success py-2" role="status">{{ app.request.query.get('msg') }}</div>
+                    {% endif %}
+
+                    {% if error %}
+                        <div class="alert alert-danger py-2" role="alert">Credenciales inválidas.</div>
+                    {% endif %}
+
+                    <form method="post" action="{{ path('admin_login') }}">
+                        <div class="mb-3">
+                            <label class="form-label" for="email">Correo electrónico</label>
+                            <input class="form-control" type="email" id="email" name="email"
+                                   value="{{ last_username }}" autocomplete="username" required autofocus>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label" for="password">Contraseña</label>
+                            <input class="form-control" type="password" id="password" name="password"
+                                   autocomplete="current-password" required>
+                        </div>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                        <button class="btn btn-primary w-100" type="submit">Entrar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

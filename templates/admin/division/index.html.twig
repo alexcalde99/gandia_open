@@ -1,0 +1,54 @@
+{% extends 'admin/_list_base.html.twig' %}
+
+{% block title %}Divisiones{% endblock %}
+{% block heading %}Divisiones{% endblock %}
+
+{% block actions %}
+    <a class="btn btn-outline-secondary" href="{{ path('admin_group_index') }}">Grupos</a>
+    <a class="btn btn-primary" href="{{ path('admin_division_new') }}">Nueva división</a>
+{% endblock %}
+
+{% block list %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>División</th>
+                    <th>Torneo</th>
+                    <th>Formato</th>
+                    <th class="text-end">Clasificados/grupo</th>
+                    <th class="text-end">Cuadro</th>
+                    <th class="text-end">Grupos</th>
+                    <th class="text-end">Partidos</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for division in divisions %}
+                    <tr>
+                        <td class="fw-semibold">{{ division.name }}</td>
+                        <td>{{ division.tournament ? division.tournament.name : '—' }}</td>
+                        <td>{{ division.format.label }}</td>
+                        <td class="text-end">{{ division.qualifiersPerGroup }}</td>
+                        <td class="text-end">{{ division.bracketSize }}</td>
+                        <td class="text-end">{{ division.groups|length }}</td>
+                        <td class="text-end">{{ division.matches|length }}</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_division_edit', {id: division.id}) }}">Editar</a>
+                            {% include 'admin/_delete_form.html.twig' with {
+                                action: path('admin_division_delete', {id: division.id}),
+                                confirm: '¿Eliminar la división «' ~ division.name ~ '»? Se borrarán sus grupos y partidos.'
+                            } %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-body-secondary py-4">Todavía no hay divisiones.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

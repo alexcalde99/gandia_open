@@ -1,0 +1,427 @@
+/* ============================================================================
+   Gandia Open · Back-office — "Pista de tierra nocturna"
+   Dirección visual: verde pista profundo + acento bola de tenis flúor +
+   arcilla terracota; tipografía de marcador deportivo (condensada + monospace).
+   ============================================================================ */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+:root {
+    --adm-night: #0c231a;
+    --adm-court: #143c2c;
+    --adm-line: rgba(233, 247, 226, 0.26);
+    --adm-ball: #c9f24d;
+    --adm-ball-deep: #9cc42b;
+    --adm-clay: #c05a2e;
+    --adm-clay-deep: #8e3d1a;
+    --adm-cream: #f5f2e8;
+    --adm-paper: #fffdf6;
+    --adm-ink: #1b2a22;
+    --adm-muted: #66756c;
+    --adm-radius: 14px;
+    --adm-shadow: 0 14px 34px -14px rgba(12, 35, 26, 0.42);
+    --adm-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --adm-body: "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+    --adm-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+
+/* 2. Base y navbar ---------------------------------------------------------- */
+body {
+    font-family: var(--adm-body);
+    background:
+        radial-gradient(90rem 40rem at 110% -10%, rgba(20, 60, 44, 0.07), transparent 60%),
+        var(--adm-cream);
+}
+
+.admin-navbar {
+    background: linear-gradient(180deg, var(--adm-court) 0%, var(--adm-night) 100%);
+    border-bottom: 3px solid var(--adm-ball);
+    box-shadow: 0 8px 24px -14px rgba(12, 35, 26, 0.7);
+}
+
+.admin-navbar .navbar-brand {
+    font-family: var(--adm-display);
+    font-weight: 800;
+    font-size: 1.55rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.admin-navbar .adm-brand-accent { color: var(--adm-ball); }
+
+.admin-navbar .nav-link {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    border-radius: 999px;
+    padding: 0.35rem 0.95rem;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.admin-navbar .nav-link:hover { color: #fff; }
+
+.admin-navbar .nav-link.active {
+    color: var(--adm-ball);
+    background: rgba(201, 242, 77, 0.14);
+}
+
+.admin-navbar .navbar-text { color: rgba(255, 255, 255, 0.55); font-family: var(--adm-mono); }
+
+/* 3. Hero ------------------------------------------------------------------- */
+.adm-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--adm-radius) + 6px);
+    background: radial-gradient(130% 170% at 85% -25%, #1e5942 0%, var(--adm-court) 45%, var(--adm-night) 100%);
+    color: var(--adm-cream);
+    padding: 2.7rem 2.5rem 2.5rem;
+    margin-bottom: 1.7rem;
+    box-shadow: var(--adm-shadow);
+}
+
+/* líneas de pista */
+.adm-hero::before {
+    content: "";
+    position: absolute;
+    inset: 22px;
+    border: 1px solid var(--adm-line);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.adm-hero::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: 22px;
+    left: 50%;
+    border-left: 1px dashed var(--adm-line);
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.adm-hero__net {
+    position: absolute;
+    top: 34px;
+    bottom: 34px;
+    right: 2.4rem;
+    width: 12px;
+    border-left: 2px solid var(--adm-line);
+    background: repeating-linear-gradient(180deg, var(--adm-line) 0 6px, transparent 6px 12px);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.adm-hero__eyebrow {
+    font-family: var(--adm-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--adm-ball);
+    margin-bottom: 1rem;
+}
+
+.adm-hero__title {
+    position: relative;
+    font-family: var(--adm-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 4.3rem);
+    line-height: 0.92;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+}
+
+.adm-hero__title em {
+    font-style: normal;
+    color: var(--adm-ball);
+}
+
+.adm-hero__meta {
+    position: relative;
+    font-size: 0.93rem;
+    color: rgba(245, 242, 232, 0.78);
+    margin: 0 0 1.3rem;
+}
+
+.adm-hero__cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--adm-night);
+    background: var(--adm-ball);
+    border-radius: 999px;
+    padding: 0.55rem 1.3rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.adm-hero__cta::after { content: "\2192"; font-weight: 400; transition: transform 0.15s ease; }
+
+.adm-hero__cta:hover {
+    color: var(--adm-night);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -10px rgba(201, 242, 77, 0.8);
+}
+
+.adm-hero__cta:hover::after { transform: translateX(3px); }
+/* 4. KPIs — tarjetas marcador ---------------------------------------------- */
+.adm-kpi {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    background: var(--adm-paper);
+    border: 1px solid rgba(27, 42, 34, 0.09);
+    border-radius: var(--adm-radius);
+    padding: 1.2rem 1.3rem 1.15rem;
+    box-shadow: 0 3px 12px -7px rgba(12, 35, 26, 0.3);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.adm-kpi::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--adm-kpi-accent, var(--adm-court));
+}
+
+.adm-kpi:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--adm-shadow);
+}
+
+.adm-kpi--court { --adm-kpi-accent: var(--adm-court); }
+.adm-kpi--clay  { --adm-kpi-accent: var(--adm-clay); }
+.adm-kpi--night { --adm-kpi-accent: var(--adm-night); }
+.adm-kpi--ball  { --adm-kpi-accent: var(--adm-ball-deep); }
+
+.adm-kpi__label {
+    font-family: var(--adm-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--adm-muted);
+}
+
+.adm-kpi__value {
+    font-family: var(--adm-display);
+    font-weight: 800;
+    font-size: 3.2rem;
+    line-height: 1;
+    color: var(--adm-ink);
+    margin-top: 0.45rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.adm-kpi--ball .adm-kpi__value { color: var(--adm-clay-deep); }
+
+.adm-kpi__hint {
+    font-size: 0.8rem;
+    color: var(--adm-muted);
+    margin-top: 0.45rem;
+}
+
+.adm-kpi__arrow {
+    position: absolute;
+    right: 1.05rem;
+    bottom: 0.85rem;
+    font-family: var(--adm-mono);
+    color: var(--adm-kpi-accent, var(--adm-court));
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.adm-kpi:hover .adm-kpi__arrow { opacity: 1; transform: none; }
+
+/* 5. Ingresos + accesos rápidos --------------------------------------------- */
+.adm-income {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--adm-clay) 0%, var(--adm-clay-deep) 60%, #6e2e12 100%);
+    color: #fff8ef;
+    border-radius: var(--adm-radius);
+    padding: 1.7rem 1.9rem;
+    box-shadow: var(--adm-shadow);
+}
+
+.adm-income::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 14px, transparent 14px 28px);
+    pointer-events: none;
+}
+
+.adm-income__label {
+    position: relative;
+    display: block;
+    font-family: var(--adm-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(255, 248, 239, 0.82);
+}
+
+.adm-income__value {
+    position: relative;
+    font-family: var(--adm-mono);
+    font-weight: 600;
+    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    line-height: 1.1;
+    margin: 0.5rem 0 0.35rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.adm-income__note {
+    position: relative;
+    font-size: 0.85rem;
+    color: rgba(255, 248, 239, 0.75);
+    margin: 0;
+}
+
+/* bola de tenis decorativa */
+.adm-ball {
+    position: absolute;
+    top: 50%;
+    right: -2.4rem;
+    width: 150px;
+    height: 150px;
+    transform: translateY(-50%) rotate(-18deg);
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #e8ff86, var(--adm-ball) 55%, #86a823 100%);
+    opacity: 0.92;
+    pointer-events: none;
+}
+
+.adm-ball::before,
+.adm-ball::after {
+    content: "";
+    position: absolute;
+    top: -14%;
+    bottom: -14%;
+    width: 100%;
+    border: 4px solid rgba(255, 252, 240, 0.85);
+    border-radius: 50%;
+}
+
+.adm-ball::before { left: -56%; border-right-color: transparent; border-top-color: rgba(255, 252, 240, 0.85); border-bottom-color: rgba(255, 252, 240, 0.85); }
+.adm-ball::after { right: -56%; border-left-color: transparent; }
+
+.adm-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-family: var(--adm-display);
+    font-weight: 700;
+    font-size: 1.45rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--adm-ink);
+    margin: 0 0 0.9rem;
+}
+
+.adm-section-title::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--adm-ball-deep);
+    transform: rotate(45deg);
+}
+
+.adm-quick { display: grid; gap: 0.85rem; }
+
+.adm-quick__item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    background: var(--adm-paper);
+    border: 1px solid rgba(27, 42, 34, 0.09);
+    border-left: 4px solid var(--adm-quick-accent, var(--adm-court));
+    border-radius: var(--adm-radius);
+    padding: 0.85rem 1.1rem;
+    box-shadow: 0 3px 12px -7px rgba(12, 35, 26, 0.3);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.adm-quick__item:hover { transform: translateX(4px); box-shadow: var(--adm-shadow); }
+
+.adm-quick__item--clay { --adm-quick-accent: var(--adm-clay); }
+.adm-quick__item--ball { --adm-quick-accent: var(--adm-ball-deep); }
+
+.adm-quick__num {
+    font-family: var(--adm-display);
+    font-weight: 800;
+    font-size: 1.7rem;
+    line-height: 1;
+    color: var(--adm-quick-accent, var(--adm-court));
+    min-width: 1.6rem;
+}
+
+.adm-quick__body { flex: 1; }
+
+.adm-quick__title {
+    display: block;
+    font-weight: 600;
+    color: var(--adm-ink);
+}
+
+.adm-quick__desc {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--adm-muted);
+}
+
+.adm-quick__chev {
+    font-family: var(--adm-mono);
+    color: var(--adm-muted);
+    transition: transform 0.18s ease;
+}
+
+.adm-quick__item:hover .adm-quick__chev { transform: translateX(3px); color: var(--adm-quick-accent, var(--adm-court)); }
+/* 6. Animaciones de entrada y responsive ------------------------------------ */
+@keyframes adm-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+}
+
+.adm-rise { animation: adm-rise 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.adm-rise-1 { animation-delay: 0.04s; }
+.adm-rise-2 { animation-delay: 0.12s; }
+.adm-rise-3 { animation-delay: 0.20s; }
+.adm-rise-4 { animation-delay: 0.28s; }
+.adm-rise-5 { animation-delay: 0.36s; }
+.adm-rise-6 { animation-delay: 0.44s; }
+.adm-rise-7 { animation-delay: 0.52s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-rise { animation: none; }
+    .adm-kpi, .adm-quick__item, .adm-hero__cta { transition: none; }
+}
+
+@media (max-width: 575.98px) {
+    .adm-hero { padding: 1.9rem 1.4rem 1.7rem; }
+    .adm-hero__net { display: none; }
+    .adm-kpi__value { font-size: 2.6rem; }
+    .adm-ball { width: 110px; height: 110px; right: -2.8rem; }
+}
+
+

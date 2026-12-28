@@ -1,0 +1,85 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}Panel{% endblock %}
+
+{% block body %}
+    <section class="adm-hero adm-rise adm-rise-1">
+        <div class="adm-hero__net" aria-hidden="true"></div>
+        <p class="adm-hero__eyebrow">Temporada 26/27 · Back-office</p>
+        <h1 class="adm-hero__title">Panel de<br><em>administración</em></h1>
+        <p class="adm-hero__meta">
+            {{ summary.tournaments }} {{ summary.tournaments == 1 ? 'torneo en gestión' : 'torneos en gestión' }}
+            · {{ summary.players }} jugadores en ranking
+            · {{ summary.registrations }} inscripciones
+            {% if app.user %} · {{ app.user.email }}{% endif %}
+        </p>
+        <a class="adm-hero__cta" href="{{ path('admin_tournament_index') }}">Gestionar torneos</a>
+    </section>
+
+    {% set kpis = [
+        { label: 'Torneos', value: summary.tournaments, hint: 'Campeonatos creados', route: 'admin_tournament_index', accent: 'court' },
+        { label: 'Jugadores', value: summary.players, hint: 'Alta en el ranking', route: 'admin_player_index', accent: 'clay' },
+        { label: 'Inscripciones', value: summary.registrations, hint: 'Plazas adjudicadas', route: 'admin_registration_index', accent: 'night' },
+        { label: 'Partidos pendientes', value: summary.pendingMatches, hint: 'Sin resultado en acta', route: 'admin_match_index', accent: 'ball' }
+    ] %}
+    <div class="row g-3 mb-4">
+        {% for kpi in kpis %}
+            <div class="col-6 col-xl-3 adm-rise adm-rise-{{ loop.index + 1 }}">
+                <a class="adm-kpi adm-kpi--{{ kpi.accent }}" href="{{ path(kpi.route) }}">
+                    <span class="adm-kpi__label">{{ kpi.label }}</span>
+                    <span class="adm-kpi__value">{{ kpi.value }}</span>
+                    <span class="adm-kpi__hint">{{ kpi.hint }}</span>
+                    <span class="adm-kpi__arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7 adm-rise adm-rise-6">
+            <div class="adm-income h-100">
+                <div class="adm-ball" aria-hidden="true"></div>
+                <span class="adm-income__label">Ingresos registrados</span>
+                <div class="adm-income__value">{{ summary.incomeEuros|number_format(2, ',', '.') }}&nbsp;€</div>
+                <p class="adm-income__note">Total de pagos contabilizados en la tesorería del torneo.</p>
+            </div>
+        </div>
+        <div class="col-lg-5 adm-rise adm-rise-7">
+            <h2 class="adm-section-title">Accesos rápidos</h2>
+            <div class="adm-quick">
+                <a class="adm-quick__item" href="{{ path('admin_tournament_index') }}">
+                    <span class="adm-quick__num">01</span>
+                    <span class="adm-quick__body">
+                        <span class="adm-quick__title">Torneos y cuadros</span>
+                        <span class="adm-quick__desc">Divisiones, grupos, liguilla y eliminatorias</span>
+                    </span>
+                    <span class="adm-quick__chev" aria-hidden="true">→</span>
+                </a>
+                <a class="adm-quick__item adm-quick__item--clay" href="{{ path('admin_player_index') }}">
+                    <span class="adm-quick__num">02</span>
+                    <span class="adm-quick__body">
+                        <span class="adm-quick__title">Jugadores</span>
+                        <span class="adm-quick__desc">Ranking, datos y bajas del circuito</span>
+                    </span>
+                    <span class="adm-quick__chev" aria-hidden="true">→</span>
+                </a>
+                <a class="adm-quick__item adm-quick__item--ball" href="{{ path('admin_payment_index') }}">
+                    <span class="adm-quick__num">03</span>
+                    <span class="adm-quick__body">
+                        <span class="adm-quick__title">Pagos</span>
+                        <span class="adm-quick__desc">Tesorería, cuotas e importes cobrados</span>
+                    </span>
+                    <span class="adm-quick__chev" aria-hidden="true">→</span>
+                </a>
+                <a class="adm-quick__item" href="{{ path('admin_match_index') }}">
+                    <span class="adm-quick__num">04</span>
+                    <span class="adm-quick__body">
+                        <span class="adm-quick__title">Partidos</span>
+                        <span class="adm-quick__desc">Actas, resultados y seguimiento de la eliminatoria</span>
+                    </span>
+                    <span class="adm-quick__chev" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

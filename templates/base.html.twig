@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es-MX" prefix="og: http://ogp.me/ns# article: http://ogp.me/ns/article#">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+        <title>{% block title %}Abierto Mexicano de Tenis{% endblock %}</title>
+        <meta name="description" content="{% block description %}Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.{% endblock %}">
+        <meta property="og:locale" content="es_MX">
+        <meta property="og:locale:alternate" content="en_US">
+        <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+        <meta property="og:title" content="{{ block('title') }}">
+        <meta property="og:description" content="{{ block('description') }}">
+        <meta property="og:url" content="{{ app.request.uri }}">
+        <meta property="og:site_name" content="Abierto Mexicano de Tenis">
+        <meta property="og:image" content="{{ absolute_url(asset('images/cropped-favicon_amt_2027.png')) }}">
+        <meta property="article:publisher" content="https://www.facebook.com/AbiertoMexicanoDeTenis">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:site" content="@AbiertoTelcel">
+        {% block seo_extra %}{% endblock %}
+        <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
+        <link rel="icon" href="{{ asset('images/icono_titulos_web_amt2024_cuadrado.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/icono_titulos_web_amt2024_cuadrado.png') }}">
+        {% block head_styles %}{% endblock %}
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        {% include 'partials/_header_mobile.html.twig' %}
+        {% include 'partials/_toolbar.html.twig' %}
+        {% include 'partials/_header_desktop.html.twig' %}
+
+        {% block body %}{% endblock %}
+
+        {% include 'partials/_footer.html.twig' %}
+    </body>
+</html>

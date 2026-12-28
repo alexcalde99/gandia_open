@@ -1,0 +1,21 @@
+# Reglas de desarrollo — configuración global de Cline (marcador de proyecto)
+
+Este proyecto no define reglas generales propias: sigue la configuración centralizada de Cline.
+
+## Fuente única de reglas generales
+- Regla base (metodología): `C:\Alex\cline\.cline\rules\00-core-methodology.md`
+- Módulos de reglas: `C:\Alex\cline\.cline\rules\` (architecture, code-quality, configuration, frontend, sdd-methodology, symfony-ux, testing, tooling, vue)
+- Skills: `C:\Alex\cline\.cline\skills\`
+- Plantilla de `.gitignore` de proyecto: `C:\Alex\cline\.cline\plantillas\gitignore-proyecto.txt` (cópiala a `<proyecto>\.gitignore` al crear el repo; incluye el bloque de seguridad pre-commit de la regla global `tooling.md` §10)
+
+## Instrucciones para la IA
+1. Las reglas generales anteriores son OBLIGATORIAS en cualquier tarea de este proyecto.
+2. Si su contenido ya está inyectado en tu contexto (system prompt), aplícalas directamente y NO abras los ficheros (principio de minimización de contexto).
+3. Si no están en tu contexto, lee la regla base (`00-core-methodology.md`) y los módulos pertinentes de `C:\Alex\cline\.cline\rules\` ANTES de empezar a trabajar.
+4. Reglas específicas de este proyecto (stack, decisiones, rutas, runbook): en la carpeta `.cline/rules/` de este repo (NO en `.clinerules/`, este fichero ya ocupa ese nombre). Complementan y adaptan a las globales; nunca las contradicen.
+5. Las lecciones de optimización se registran en `C:\Alex\cline\.cline\rules\tooling.md` §8.7 (ámbito global, compartido entre proyectos).
+
+## Portabilidad
+Este fichero es un marcador portable: cópialo tal cual a la raíz de cualquier proyecto (`<proyecto>\.clinerules`) para que siga las mismas reglas generales. El fichero maestro vive en `C:\Alex\cline\.cline\plantillas\clinerules-proyecto.md` (es también el `.clinerules` de `C:\Alex\cline`, que ya NO contiene reglas propias: solo este marcador).
+
+Propagación a todos los proyectos: `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Alex\cline\.cline\plantillas\instalar-clinerules.ps1` (sobrescribe el `.clinerules` de cada proyecto y avisa de copias locales que dupliquen un módulo global). Las raíces del usuario (**trabajo `C:\Gunka\_proyectos_`** y **personal `C:\Alex\proyectos`**) están centralizadas en `C:\Alex\cline\.cline\raices-proyectos.txt`, que es la lista que lee el script; `-Roots`/`-Root` la sustituyen, `-Exclude` o un fichero `.clinerules-skip` omiten carpetas que no son proyecto y `-Strict` audita sin escribir (código de salida ≠ 0 si hay desfases o deriva).

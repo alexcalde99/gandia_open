@@ -1,0 +1,113 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block title %}Clasificación · {{ group.name }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Clasificación · {{ group.name }}</h1>
+            <div class="text-body-secondary small">
+                {{ group.division ? group.division.name : 'Sin división' }}
+                {% if group.division and group.division.tournament %}· {{ group.division.tournament.name }}{% endif %}
+                · Clasifican {{ group.qualifiersCount }}
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" href="{{ path('admin_standings_index') }}">Volver</a>
+            <a class="btn btn-outline-primary" href="{{ path('admin_group_edit', {id: group.id}) }}">Editar grupo</a>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th class="text-end">#</th>
+                    <th>Jugador</th>
+                    <th class="text-end">PJ</th>
+                    <th class="text-end">G</th>
+                    <th class="text-end">P</th>
+                    <th class="text-end">Puntos</th>
+                    <th class="text-end">Sets</th>
+                    <th class="text-end">Juegos</th>
+                    <th class="text-end">Clasificado</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td class="text-end">{{ row.position }}</td>
+                        <td class="fw-semibold">{{ row.player.name }}</td>
+                        <td class="text-end">{{ row.played }}</td>
+                        <td class="text-end">{{ row.wins }}</td>
+                        <td class="text-end">{{ row.losses }}</td>
+                        <td class="text-end fw-semibold">{{ row.points }}</td>
+                        <td class="text-end">{{ row.setsWon }}-{{ row.setsLost }} ({{ row.setsDifference > 0 ? '+' }}{{ row.setsDifference }})</td>
+                        <td class="text-end">{{ row.gamesWon }}-{{ row.gamesLost }} ({{ row.gamesDifference > 0 ? '+' }}{{ row.gamesDifference }})</td>
+                        <td class="text-end">
+                            {% if row.qualified %}
+                                <span class="badge text-bg-success">Sí</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">No</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-body-secondary py-4">No hay jugadores en este grupo.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Partidos de liguilla</div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Jugador 1</th>
+                    <th>Jugador 2</th>
+                    <th>Marcador</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for match in group.matches %}
+                    {% if match.phase.value == 'group_stage' %}
+                        <tr>
+                            <td>{{ match.id }}</td>
+                            <td>{{ match.player1 ? match.player1.name : '—' }}</td>
+                            <td>{{ match.player2 ? match.player2.name : '—' }}</td>
+                            <td>
+                                {% for set in match.sets %}
+                                    <span class="badge text-bg-light border">{{ set.player1Games }}-{{ set.player2Games }}</span>
+                                {% else %}
+                                    —
+                                {% endfor %}
+                            </td>
+                            <td>{{ match.status.label }}</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_match_result', {id: match.id}) }}">Acta</a>
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-body-secondary py-4">No hay partidos en este grupo.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

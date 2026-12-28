@@ -1,0 +1,25 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block body %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h3 mb-0">{% block heading %}{% endblock %}</h1>
+        <div class="d-flex gap-2">
+            {{ block('cancel_link') }}
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {{ form_start(form, {'attr': {'data-turbo': 'false'}}) }}
+                {{ form_errors(form) }}
+                {{ form_widget(form) }}
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    {{ block('cancel_link') }}
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}
+
+{% block cancel_link %}{% endblock %}

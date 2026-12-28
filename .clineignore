@@ -1,0 +1,16 @@
+# Cache y logs de Symfony
+/var/
+/var/cache/
+/var/log/
+
+# Dependencias
+/vendor/
+
+# Archivos de entorno y credenciales
+.env.local
+.env.*.local
+
+# Archivos del IDE o VCS
+.git/
+.idea/
+.vscode/

@@ -1,0 +1,46 @@
+{% extends 'admin/_list_base.html.twig' %}
+
+{% block title %}Clasificaciones{% endblock %}
+{% block heading %}Clasificaciones{% endblock %}
+
+{% block actions %}
+    <a class="btn btn-outline-secondary" href="{{ path('admin_group_index') }}">Grupos</a>
+    <a class="btn btn-outline-secondary" href="{{ path('admin_match_bracket') }}">Generar cuadro</a>
+{% endblock %}
+
+{% block list %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Grupo</th>
+                    <th>División</th>
+                    <th>Torneo</th>
+                    <th class="text-end">Inscritos</th>
+                    <th class="text-end">Clasificados</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for group in groups %}
+                    <tr>
+                        <td class="fw-semibold">{{ group.name }} <span class="text-body-secondary small">({{ group.code }})</span></td>
+                        <td>{{ group.division ? group.division.name : '—' }}</td>
+                        <td>{{ group.division and group.division.tournament ? group.division.tournament.name : '—' }}</td>
+                        <td class="text-end">{{ group.registrations|length }}</td>
+                        <td class="text-end">{{ group.qualifiersCount }}</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_standings_show', {id: group.id}) }}">Ver clasificación</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-body-secondary py-4">Todavía no hay grupos.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

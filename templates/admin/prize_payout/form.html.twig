@@ -1,0 +1,8 @@
+{% extends 'admin/_form_page.html.twig' %}
+
+{% block title %}{{ is_edit ? 'Editar premio' : 'Nuevo premio' }}{% endblock %}
+{% block heading %}{{ is_edit ? 'Editar premio' : 'Nuevo premio' }}{% endblock %}
+
+{% block cancel_link %}
+    <a class="btn btn-outline-secondary" href="{{ path('admin_prize_payout_index') }}">Volver</a>
+{% endblock %}

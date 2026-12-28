@@ -1,0 +1,8 @@
+{% extends 'admin/_form_page.html.twig' %}
+
+{% block title %}{{ is_edit ? 'Editar torneo' : 'Nuevo torneo' }}{% endblock %}
+{% block heading %}{{ is_edit ? 'Editar torneo' : 'Nuevo torneo' }}{% endblock %}
+
+{% block cancel_link %}
+    <a class="btn btn-outline-secondary" href="{{ path('admin_tournament_index') }}">Volver</a>
+{% endblock %}

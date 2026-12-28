@@ -1,0 +1,8 @@
+{% extends 'admin/_form_page.html.twig' %}
+
+{% block title %}{{ is_edit ? 'Editar división' : 'Nueva división' }}{% endblock %}
+{% block heading %}{{ is_edit ? 'Editar división' : 'Nueva división' }}{% endblock %}
+
+{% block cancel_link %}
+    <a class="btn btn-outline-secondary" href="{{ path('admin_division_index') }}">Volver</a>
+{% endblock %}

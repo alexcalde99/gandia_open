@@ -1,0 +1,95 @@
+<header class="tm-header uk-visible@m">
+
+
+
+        <div uk-sticky media="@m" cls-active="uk-navbar-sticky" sel-target=".uk-navbar-container">
+    
+        <div class="uk-navbar-container">
+
+            <div class="uk-container">
+                <nav class="uk-navbar" uk-navbar="{&quot;align&quot;:&quot;left&quot;,&quot;container&quot;:&quot;.tm-header &gt; [uk-sticky]&quot;,&quot;boundary&quot;:&quot;.tm-header .uk-navbar-container&quot;}">
+
+                                        <div class="uk-navbar-left ">
+
+                                                    <a href="{{ path('app_home') }}" aria-label="Back to home" class="uk-logo uk-navbar-item">
+    <img src="{{ asset('images/logo_amt_color_2026_atpngo.svg') }}" width="370" height="28" alt></a>                        
+                        
+                        
+                    </div>
+                    
+                    
+                                        <div class="uk-navbar-right">
+
+                                                    
+<ul class="uk-navbar-nav" uk-scrollspy-nav="closest: li; scroll: true; target: &gt; * &gt; a[href];">
+    
+	<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://am.ticketmaster.com/mextenis/es-mx/buy" target="_blank">MEXTENIS Account Manager</a></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children uk-parent"><a href="#boletos">Boletos</a>
+	<div class="uk-drop uk-navbar-dropdown"><div><ul class="uk-nav uk-navbar-dropdown-nav">
+
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/boletos/">Boletos</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/como-comprar-tus-boletos/">Cómo comprar tus boletos</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="{{ path('app_guia') }}">Guía de acceso y transferencia de boletos</a></li>
+		<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://www.mextenis.com/facturacion/" target="_blank">Facturación</a></li></ul></div></div></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children uk-parent"><a href="#torneo">Torneo</a>
+	<div class="uk-drop uk-navbar-dropdown"><div><ul class="uk-nav uk-navbar-dropdown-nav">
+
+		<li class="no-mostrar menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/jugadores/">Jugadores 2026</a></li>
+		<li class="no-mostrar menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/orden-de-juego/">Orden de juego</a></li>
+		<li class="no-mostrar menu-item menu-item-type-custom menu-item-object-custom"><a href="https://player.video.wowza.com/hosted/64jp9bph/player.html" target="_blank">Resultados en vivo</a></li>
+		<li class="no-mostrar menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/resultados-del-dia/">Resultados del día</a></li>
+		<li class="no-mostrar menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/main-draw/">Main Draw</a></li>
+		<li class="no-mostrar menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/frente-a-frente-finalistas-amt2025/">Frente a frente, finalistas AMT2025</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="{{ path('app_ficha_tecnica') }}">Ficha técnica</a></li>
+		<li class="no-mostrar menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/programa-oficial/">Programa Oficial</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/campeones-del-torneo/">Campeones del torneo</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/campeonas-del-torneo/">Campeonas del torneo</a></li>
+		<li class="no-mostra menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/programa-ball-kids/">Programa de Ball Kids</a></li>
+		<li class="menu-item menu-item-type-custom menu-item-object-custom"><a href="https://abiertomexicanodetenis.com/producto/inscripcion-congreso-de-entrenadores/">Congreso de entrenadores 2027</a></li></ul></div></div></li>
+	<li class="no-mostrar menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/siempre-contigo-acapulco/">Siempre Contigo Acapulco</a></li>
+	<li class="no-mostra menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children uk-parent"><a href="#planea-tu-visita">Planea tu visita</a>
+	<div class="uk-drop uk-navbar-dropdown"><div><ul class="uk-nav uk-navbar-dropdown-nav">
+
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/guia-rapida-del-torneo/">Guía rápida del torneo</a></li>
+		<li class="no-mostrar menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/mextenis-experiences/">Cosas que hacer en el torneo</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/area-gastronomica/">Área gastronómica</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="{{ path('app_faq') }}">Preguntas Frecuentes</a></li></ul></div></div></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children uk-parent"><a href="#noticias">Noticias</a>
+	<div class="uk-drop uk-navbar-dropdown"><div><ul class="uk-nav uk-navbar-dropdown-nav">
+
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="{{ path('app_noticias') }}">Noticias del torneo</a></li>
+		<li class="no-mostra menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/tennis-times/">Tennis Times</a></li></ul></div></div></li>
+	<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children uk-parent"><a href="#galerias">Galerías</a>
+	<div class="uk-drop uk-navbar-dropdown"><div><ul class="uk-nav uk-navbar-dropdown-nav">
+
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/galeria-de-imagenes/">Galería de imágenes</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/galeria-de-videos/">Galería de Videos</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/quien-es-quien/">Quién es quién</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/galeria-de-imagenes-life-style/">Life & Style</a></li></ul></div></div></li>
+	<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/patrocinadores/">Patrocinadores</a></li>
+	<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/contacto/">Contacto</a></li>
+	<li class="no-mostra menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children uk-parent"><a href="#prensa">Prensa</a>
+	<div class="uk-drop uk-navbar-dropdown"><div><ul class="uk-nav uk-navbar-dropdown-nav">
+
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/prensa-amt2026/">Material Prensa AMT 2026</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/prensa/">Prensa AMT2026</a></li>
+		<li class="menu-item menu-item-type-post_type menu-item-object-page"><a href="https://abiertomexicanodetenis.com/iniciar-sesion/">Iniciar sesión</a></li></ul></div></div></li></ul>
+                        
+                                                                            
+                    </div>
+                    
+                </nav>
+            </div>
+
+        </div>
+
+        </div>
+    
+
+
+
+
+
+
+
+</header>

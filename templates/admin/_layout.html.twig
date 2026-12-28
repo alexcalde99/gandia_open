@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Panel{% endblock %} · Gandia Open 26/27</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark admin-navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ path('admin_dashboard') }}">Gandia <span class="adm-brand-accent">Open</span> · Admin</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav"
+                aria-controls="adminNav" aria-expanded="false" aria-label="Menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="adminNav">
+            {# Menú reducido: inscripciones, pagos, partidos, premios y clasificaciones se gestionan dentro de cada torneo #}
+            {% set menu = [
+                { route: 'admin_dashboard', prefix: 'admin_dashboard', label: 'Panel' },
+                { route: 'admin_tournament_index', prefix: 'admin_tournament', label: 'Torneos' },
+                { route: 'admin_player_index', prefix: 'admin_player', label: 'Jugadores' },
+                { route: 'admin_profile_edit', prefix: 'admin_profile', label: 'Mis datos' }
+            ] %}
+            <ul class="navbar-nav me-auto">
+                {% for item in menu %}
+                    <li class="nav-item">
+                        <a class="nav-link{{ (app.current_route ?? '') starts with item.prefix ? ' active' }}"
+                           href="{{ path(item.route) }}">{{ item.label }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="d-flex align-items-center gap-3">
+                <span class="navbar-text small">{{ app.user ? app.user.email : '' }}</span>
+                <a class="btn btn-outline-light btn-sm" href="{{ path('admin_logout') }}">Salir</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container-xl py-4">
+    {% if app.request.query.get('msg') %}
+        <div class="alert alert-success py-2">{{ app.request.query.get('msg') }}</div>
+    {% endif %}
+    {% if app.request.query.get('err') %}
+        <div class="alert alert-danger py-2">{{ app.request.query.get('err') }}</div>
+    {% endif %}
+
+    {% block body %}{% endblock %}
+</main>
+
+<script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('js/admin.js') }}"></script>
+</body>
+</html>

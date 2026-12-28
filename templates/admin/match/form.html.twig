@@ -1,0 +1,8 @@
+{% extends 'admin/_form_page.html.twig' %}
+
+{% block title %}{{ is_edit ? 'Editar partido' : 'Nuevo partido' }}{% endblock %}
+{% block heading %}{{ is_edit ? 'Editar partido #' ~ match.id : 'Nuevo partido' }}{% endblock %}
+
+{% block cancel_link %}
+    <a class="btn btn-outline-secondary" href="{{ path('admin_match_index') }}">Volver</a>
+{% endblock %}
